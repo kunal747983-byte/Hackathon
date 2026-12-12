@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Shop Demand</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f6f1;
+            color: #1d2b21;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .box {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #1f6b3a;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-top: 28px;
+        }
+
+        /* form */
+        .form {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px;
+            border: 1px solid #c5d3c7;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #1f6b3a;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #17512c;
+        }
+
+
+        .row {
+            margin-bottom: 16px;
+        }
+
+        .label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .tag {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .track {
+            background: #e8eee8;
+            border-radius: 6px;
+            height: 22px;
+        }
+
+        .bar {
+            height: 22px;
+            border-radius: 6px;
+            transition: width 0.4s;
+        }
+
+        .high .bar {
+            background: #2e9e55;
+        }
+
+        .high .tag {
+            color: #2e9e55;
+        }
+
+        .low .bar {
+            background: #d9453b;
+        }
+
+        .low .tag {
+            color: #d9453b;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="box">
+
+        <h1>Stock shortages Out of 100</h1>
+
+        <div class="form">
+            <input id="name" placeholder="Item (e.g. Rice)">
+            <input id="qty" type="number" placeholder="Quantity sold">
+            <button onclick="add()">Add</button>
+        </div>
+
+        <h2>Graph (most sold on top)</h2>
+        <div id="chart"></div>
+
+    </div>
+
+    <script>
+        var items = [
+            { name: "Rice", qty: 95 },
+            { name: "Pulses", qty: 90 },
+            { name: "Flour", qty: 85 },
+            { name: "Salt", qty: 75 },
+            { name: "Spices", qty: 60},
+            { name: "Shopes", qty: 45 },
+            { name: "Potatoes", qty: 80 },
+            { name: "Onion", qty: 55 },
+            { name: "Sugars", qty: 65 },
+            { name: "Dry fruits", qty: 25 }
+
+        ];
+
+        function add() {
+            var n = document.getElementById("name").value;
+            var q = Number(document.getElementById("qty").value);
+            if (n == "" || q <= 0) return;
+
+            var found = false;
+            for (var i = 0; i < items.length; i++) {
+                if (items[i].name == n) { items[i].qty += q; found = true; }
+            }
+            if (!found) items.push({ name: n, qty: q });
+            show();
+        }
+
+        function show() {
+            items.sort(function (a, b) { return b.qty - a.qty; });
+            var max = items[0].qty;
+            var html = "";
+
+            for (var i = 0; i < items.length; i++) {
+                var width = items[i].qty / max * 100;
+                var type = "high";
+                var text = "Most demand";
+                if (items[i].qty < max / 2) { type = "low"; text = "Least demand"; }
+
+                html += "<div class='row " + type + "'>";
+                html += "<div class='label'><span>" + items[i].name + " - " + items[i].qty + "</span><span class='tag'>" + text + "</span></div>";
+                html += "<div class='track'><div class='bar' style='width:" + width + "%'></div></div>";
+                html += "</div>";
+            }
+            document.getElementById("chart").innerHTML = html;
+        }
+
+        show();
+    </script>
+
+</body>
+
+</html>
